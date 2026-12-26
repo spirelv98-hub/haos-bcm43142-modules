@@ -504,7 +504,24 @@ jobs:
 
           # The old driver intentionally maps isprint() to bcm_isprint().
           # Undefine the kernel's ctype macro first to avoid a redefinition warning.
-          if ! grep -q '^#undef isprint            ARCH="${ARCH}" \
+          if ! grep -q '^#undef isprint$' "$WL_HEADER"; then
+            sed -i '/^#define isprint(c) bcm_isprint(c)$/i\
+#ifdef isprint\
+#undef isprint\
+#endif' "$WL_HEADER"
+          fi
+
+          # Keep the kernel warning policy intact; downgrade warnings only
+          # for this legacy out-of-tree driver.
+          if ! grep -q '^ccflags-y += -Wno-error$' "$WL_MAKEFILE"; then
+            sed -i '/^ccflags-y :=$/a ccflags-y += -Wno-error' "$WL_MAKEFILE"
+          fi
+
+          echo "Compiling Broadcom wl..."
+
+          make -C "${LINUX_SRC}" \
+            M="${GITHUB_WORKSPACE}/broadcom-sta-patched" \
+            ARCH="${ARCH}" \
             CROSS_COMPILE="${MODULE_CROSS_COMPILE}" \
             LOCALVERSION=-haos \
             KBUILD_MODPOST_WARN=1 \
