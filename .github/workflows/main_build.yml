@@ -496,23 +496,14 @@ jobs:
             LOCALVERSION=-haos \
             modules_prepare
 
-          echo "Patching legacy Broadcom STA compatibility warnings..."
+          echo "Configuring warnings for legacy Broadcom STA driver..."
 
           WL_DIR="${GITHUB_WORKSPACE}/broadcom-sta-patched"
-          WL_HEADER="${WL_DIR}/src/wl/sys/wl_iw.h"
           WL_MAKEFILE="${WL_DIR}/Makefile"
 
-          # The old driver intentionally maps isprint() to bcm_isprint().
-          # Undefine the kernel's ctype macro first to avoid a redefinition warning.
-          if ! grep -q '^#undef isprint$' "$WL_HEADER"; then
-            sed -i '/^#define isprint(c) bcm_isprint(c)$/i\
-#ifdef isprint\
-#undef isprint\
-#endif' "$WL_HEADER"
-          fi
-
-          # Keep the kernel warning policy intact; downgrade warnings only
-          # for this legacy out-of-tree driver.
+          # HAOS enables warnings-as-errors in its kernel build. Keep that
+          # policy for the kernel, but downgrade warnings for this legacy
+          # out-of-tree driver only.
           if ! grep -q '^ccflags-y += -Wno-error$' "$WL_MAKEFILE"; then
             sed -i '/^ccflags-y :=$/a ccflags-y += -Wno-error' "$WL_MAKEFILE"
           fi
