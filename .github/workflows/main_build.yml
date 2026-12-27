@@ -478,7 +478,6 @@ jobs:
           KERNEL_RELEASE=$(make -s -C "${LINUX_SRC}" \
             ARCH="${ARCH}" \
             CROSS_COMPILE="${MODULE_CROSS_COMPILE}" \
-            LOCALVERSION=-haos \
             kernelrelease)
 
           echo "Building for kernel: ${KERNEL_RELEASE}"
@@ -493,7 +492,6 @@ jobs:
           make -C "${LINUX_SRC}" \
             ARCH="${ARCH}" \
             CROSS_COMPILE="${MODULE_CROSS_COMPILE}" \
-            LOCALVERSION=-haos \
             modules_prepare
 
           # Downgrade warnings only for this legacy external driver.
@@ -516,7 +514,6 @@ jobs:
             M="${GITHUB_WORKSPACE}/broadcom-sta-patched" \
             ARCH="${ARCH}" \
             CROSS_COMPILE="${MODULE_CROSS_COMPILE}" \
-            LOCALVERSION=-haos \
             KBUILD_MODPOST_WARN=1 \
             API=CFG80211 \
             modules
