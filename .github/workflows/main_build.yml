@@ -502,6 +502,14 @@ jobs:
             sed -i '/^ccflags-y :=$/a ccflags-y += -Wno-error' "${WL_MAKEFILE}"
           fi
 
+          # The proprietary wlc_hybrid.o_amd64 blob contains legacy
+          # intra-function calls which modern objtool cannot validate.
+          # Match Debian broadcom-sta workaround: skip objtool for wl.o only.
+          WL_MAKEFILE="${GITHUB_WORKSPACE}/broadcom-sta-patched/Makefile"
+          if ! grep -Fq 'wl.o: override objtool-enabled =' "${WL_MAKEFILE}"; then
+            printf '\n# The proprietary Broadcom blob is not objtool-compatible.\nwl.o: override objtool-enabled =\n' >> "${WL_MAKEFILE}"
+          fi
+
           echo "Compiling Broadcom wl..."
 
           make -C "${LINUX_SRC}" \
