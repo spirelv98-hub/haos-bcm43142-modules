@@ -482,7 +482,7 @@ jobs:
 
           echo "Building for kernel: ${KERNEL_RELEASE}"
 
-          if [[ "${KERNEL_RELEASE}" != "6.18.58-haos" ]]; then
+          if [[ "${KERNEL_RELEASE}" != "6.18.70" ]]; then
             echo "Unexpected kernel version!"
             exit 1
           fi
